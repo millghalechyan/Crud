@@ -1,4 +1,3 @@
-// ===== 1. Grab the HTML elements we need =====
 
 const form = document.getElementById('user-form');
 const idInput = document.getElementById('user-id');
@@ -8,24 +7,15 @@ const submitBtn = document.getElementById('submit-btn');
 const cancelBtn = document.getElementById('cancel-btn');
 const list = document.getElementById('user-list');
 const emptyMsg = document.getElementById('empty-msg');
-
-// The backend address (same server that serves this page)
-
 const API = '/api/users';
 
-// Users currently shown in the table
-
-let users = [];
-
-// ===== 2. READ – load users from the server =====
-
+let users = []
 async function loadUsers() {
   const res = await fetch(API);
   users = await res.json();
   renderUsers();
 }
 
-// ===== 3. CREATE =====
 
 async function createUser(name, email) {
   await fetch(API, {
@@ -35,7 +25,7 @@ async function createUser(name, email) {
   });
 }
 
-// ===== 4. UPDATE =====
+
 
 async function updateUser(id, name, email) {
   await fetch(`${API}/${id}`, {
@@ -45,25 +35,25 @@ async function updateUser(id, name, email) {
   });
 }
 
-// ===== 5. DELETE =====
+
 
 async function deleteUser(id) {
   if (!confirm('Delete this user?')) return;
   await fetch(`${API}/${id}`, { method: 'DELETE' });
-  if (idInput.value === String(id)) resetForm(); // was being edited? clear the form
+  if (idInput.value === String(id)) resetForm(); 
   loadUsers();
 }
 
-// ===== 6. Draw the table =====
+
 
 function renderUsers() {
-  list.innerHTML = ''; // clear old rows
+  list.innerHTML = ''; 
 
   users.forEach((user) => {
     const row = document.createElement('tr');
 
     const nameCell = document.createElement('td');
-    nameCell.textContent = user.name; // textContent = safe, no HTML injection
+    nameCell.textContent = user.name; 
 
     const emailCell = document.createElement('td');
     emailCell.textContent = user.email;
@@ -88,9 +78,7 @@ function renderUsers() {
   emptyMsg.hidden = users.length > 0;
 }
 
-// ===== 7. Form handling =====
 
-// Put the user's data into the form for editing.
 
 function startEdit(user) {
   idInput.value = user.id;
@@ -109,16 +97,16 @@ function resetForm() {
 }
 
 form.addEventListener('submit', async (event) => {
-  event.preventDefault(); // stop the browser from reloading the page
+  event.preventDefault(); 
 
   const name = nameInput.value.trim();
   const email = emailInput.value.trim();
   if (!name || !email) return;
 
   if (idInput.value) {
-    await updateUser(idInput.value, name, email); // has id -> UPDATE
+    await updateUser(idInput.value, name, email); 
   } else {
-    await createUser(name, email); // no id -> CREATE
+    await createUser(name, email); 
   }
 
   resetForm();
@@ -126,7 +114,4 @@ form.addEventListener('submit', async (event) => {
 });
 
 cancelBtn.addEventListener('click', resetForm);
-''
-// ===== 8. Load data when the page first opens =====
-
 loadUsers();
