@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple CRUD</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Simple CRUD – Users</h1>
+
+    <!-- The form is used for both CREATE and UPDATE -->
+    <form id="user-form">
+      <!-- Hidden field: empty = creating a new user, filled = editing an existing one -->
+      <input type="hidden" id="user-id">
+
+      <input type="text" id="name" placeholder="Name" required>
+      <input type="email" id="email" placeholder="Email" required>
+
+      <button type="submit" id="submit-btn">Add</button>
+      <button type="button" id="cancel-btn" hidden>Cancel</button>
+    </form>
+
+    <!-- The table shows the list (READ) -->
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="user-list"></tbody>
+    </table>
+
+    <p id="empty-msg">No users yet. Add one above.</p>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
