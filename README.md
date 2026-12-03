@@ -8,17 +8,18 @@ Node.js 22.13 or newer, with npm installed.
 
 ## How to run
 
+1. Install dependencies:
+
    ```bash
    npm install
    ```
 
-4. Start the server:
+2. Start the server:
 
    ```bash
    npm start
    ```
 
-5. Open http://localhost:3000 in your browser.
-
+3. Open http://localhost:3000 in your browser.
 
 To stop the server, press **Ctrl+C** in the terminal.
