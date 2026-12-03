@@ -1,5 +1,5 @@
 // Model: talks to the database. Only SQL lives here.
-const db = require('../datebase/db');
+const db = require('../datebase/userdb');
 
 function findAll() {
   return db.prepare('SELECT * FROM users').all();

@@ -2,9 +2,9 @@
   "name": "simple-crud",
   "version": "1.0.0",
   "description": "Very simple CRUD app: Node.js + Express + SQLite",
-  "main": "server.js",
+  "main": "backend/server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node backend/server.js"
   },
   "dependencies": {
     "express": "^4.21.2"
