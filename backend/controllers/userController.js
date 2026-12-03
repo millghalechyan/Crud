@@ -1,46 +1,45 @@
-// Controller: reads the request, calls the service, sends the response.
-const userService = require('../services/userService');
+// Controller: routes + request handling for users.
+const express = require('express');
 
-// Turns errors thrown by the service into a JSON response
-function handleError(res, err) {
-  const status = err.status || 500;
-  res.status(status).json({ error: status === 500 ? 'Something went wrong' : err.message });
-  if (status === 500) console.error(err);
-}
+class UserController {
+  constructor(userModel) {
+    this.userModel = userModel;
+    this.router = express.Router();
 
-function getUsers(req, res) {
-  try {
-    res.json(userService.getAllUsers());
-  } catch (err) {
-    handleError(res, err);
+    // ===== Routes =====
+    this.router.get('/', this.getAll.bind(this));          // READ
+    this.router.post('/', this.create.bind(this));         // CREATE
+    this.router.put('/:id', this.update.bind(this));       // UPDATE
+    this.router.delete('/:id', this.remove.bind(this));    // DELETE
   }
-}
 
-function createUser(req, res) {
-  try {
+  getAll(req, res) {
+    res.json(this.userModel.findAll());
+  }
+
+  create(req, res) {
     const { name, email } = req.body;
-    res.status(201).json(userService.createUser(name, email));
-  } catch (err) {
-    handleError(res, err);
-  }
-}
+    if (!name || !email) return res.status(400).json({ error: 'Name and email are required' });
 
-function updateUser(req, res) {
-  try {
+    res.status(201).json(this.userModel.create(name, email));
+  }
+
+  update(req, res) {
     const { name, email } = req.body;
-    res.json(userService.updateUser(req.params.id, name, email));
-  } catch (err) {
-    handleError(res, err);
-  }
-}
+    if (!name || !email) return res.status(400).json({ error: 'Name and email are required' });
 
-function deleteUser(req, res) {
-  try {
-    userService.deleteUser(req.params.id);
+    if (this.userModel.update(req.params.id, name, email) === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+    res.json({ id: Number(req.params.id), name, email });
+  }
+
+  remove(req, res) {
+    if (this.userModel.remove(req.params.id) === 0) {
+      return res.status(404).json({ error: 'User not found' });
+    }
     res.status(204).end();
-  } catch (err) {
-    handleError(res, err);
   }
 }
 
-module.exports = { getUsers, createUser, updateUser, deleteUser };
+module.exports = UserController;

@@ -1,25 +1,39 @@
-// Model: talks to the database. Only SQL lives here.
-const db = require('../datebase/userdb');
+// Model: database connection + all SQL for users.
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
 
-function findAll() {
-  return db.prepare('SELECT * FROM users').all();
+class UserModel {
+  constructor() {
+    // Creates "users.db" in the project root the first time you run the server.
+    this.db = new DatabaseSync(path.join(__dirname, '..', '..', 'users.db'));
+
+    this.db.exec(`
+      CREATE TABLE IF NOT EXISTS users (
+        id    INTEGER PRIMARY KEY AUTOINCREMENT,
+        name  TEXT NOT NULL,
+        email TEXT NOT NULL
+      )
+    `);
+  }
+
+  findAll() {
+    return this.db.prepare('SELECT * FROM users').all();
+  }
+
+  create(name, email) {
+    const result = this.db.prepare('INSERT INTO users (name, email) VALUES (?, ?)').run(name, email);
+    return { id: Number(result.lastInsertRowid), name, email };
+  }
+
+  // Returns the number of rows changed (0 = user not found)
+  update(id, name, email) {
+    return this.db.prepare('UPDATE users SET name = ?, email = ? WHERE id = ?').run(name, email, id).changes;
+  }
+
+  // Returns the number of rows deleted (0 = user not found)
+  remove(id) {
+    return this.db.prepare('DELETE FROM users WHERE id = ?').run(id).changes;
+  }
 }
 
-function create(name, email) {
-  const result = db.prepare('INSERT INTO users (name, email) VALUES (?, ?)').run(name, email);
-  return { id: Number(result.lastInsertRowid), name, email };
-}
-
-// Returns the number of rows changed (0 = user not found)
-function update(id, name, email) {
-  const result = db.prepare('UPDATE users SET name = ?, email = ? WHERE id = ?').run(name, email, id);
-  return result.changes;
-}
-
-// Returns the number of rows deleted (0 = user not found)
-function remove(id) {
-  const result = db.prepare('DELETE FROM users WHERE id = ?').run(id);
-  return result.changes;
-}
-
-module.exports = { findAll, create, update, remove };
+module.exports = UserModel;
